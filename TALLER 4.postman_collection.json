@@ -1,0 +1,325 @@
+{
+	"info": {
+		"_postman_id": "e09b6a20-e1b2-49e7-8a99-681380083ecc",
+		"name": "TALLER 4",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "47265062",
+		"_collection_link": "https://alejandroabc321-6736827.postman.co/workspace/ALEJANDRO-JIMENEZ's-Workspace~ceb3a438-5084-4bfb-8c47-efa280a58f24/collection/47265062-e09b6a20-e1b2-49e7-8a99-681380083ecc?action=share&source=collection_link&creator=47265062"
+	},
+	"item": [
+		{
+			"name": "obtener_productos",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// VERIFICA QUE LA RESPUESTA DEL ENDPOINT SEA UN ARRAY\r",
+							"pm.test(\"Respuesta contiene un array\", function () {\r",
+							"    const jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData).to.be.an(\"array\");\r",
+							"});\r",
+							"\r",
+							"// VERIFICA QUE EL PRIMER OBJETO DEL ARRAY CONTENGA EL CAMPO 'CODIGO'\r",
+							"pm.test(\"Respuesta objeto de array contiene un campo codigo\", function () {\r",
+							"    const jsonData = pm.response.json();\r",
+							"    const primerProducto = jsonData[0];\r",
+							"    pm.expect(primerProducto).to.have.property(\"codigo\");\r",
+							"});\r",
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{URL_BASE}}",
+					"host": [
+						"{{URL_BASE}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "agregar productos",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"pm.test(\"Código de estado 201\", function () {\r",
+							"    pm.response.to.have.status(201);\r",
+							"});\r",
+							"\r",
+							"pm.test(\"Respuesta contiene un objeto json con atributo precio de tipo number\", function () {\r",
+							"    const jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData.precio).to.be.a(\"number\");\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "POST",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"codigo\": 96,\r\n  \"nombre\": \"Ruana\",\r\n  \"precio\": 40000,\r\n  \"categoria\": \"Ropa\"\r\n}\r\n",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{URL_BASE}}",
+					"host": [
+						"{{URL_BASE}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "actualizar producto",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// VERIFICA EL CÓDIGO DE ESTADO HTTP\r",
+							"pm.test(\"Status code es 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// VERIFICA EL ATRIBUTO 'PRODUCTO' Y SU TIPO\r",
+							"pm.test(\"Respuesta contiene atributo 'producto' de tipo object\", function () {\r",
+							"    const jsonData = pm.response.json();\r",
+							"    pm.expect(jsonData).to.have.property(\"producto\");\r",
+							"    pm.expect(jsonData.producto).to.be.an(\"object\");\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "PUT",
+				"header": [],
+				"body": {
+					"mode": "raw",
+					"raw": "{\r\n  \"codigo\":96,\r\n  \"nombre\": \"ruana verde\",\r\n  \"precio\": 2450000,\r\n  \"categoria\": \"Electrodomestico\"\r\n}",
+					"options": {
+						"raw": {
+							"language": "json"
+						}
+					}
+				},
+				"url": {
+					"raw": "{{URL_BASE}}{{ID_PRODUCTO}}",
+					"host": [
+						"{{URL_BASE}}{{ID_PRODUCTO}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "eliminar producto",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// PRUEBA PARA ESCENARIO DE ÉXITO (CÓDIGO 200)\r",
+							"pm.test(\"Escenario de Éxito: Verifica el mensaje de 'Producto Eliminado'\", function () {\r",
+							"    // Solo ejecuta esta prueba si el código de estado es 200\r",
+							"    if (pm.response.code === 200) {\r",
+							"        const jsonData = pm.response.json();\r",
+							"        pm.expect(jsonData).to.have.property(\"mensaje\");\r",
+							"        pm.expect(jsonData.mensaje).to.eql(\"Producto Eliminado\");\r",
+							"    }\r",
+							"});\r",
+							"\r",
+							"// PRUEBA PARA ESCENARIO DE ERROR (CÓDIGO 404)\r",
+							"pm.test(\"Escenario de Error: Verifica el mensaje de 'Producto no encontrado'\", function () {\r",
+							"    // Solo ejecuta esta prueba si el código de estado es 404\r",
+							"    if (pm.response.code === 404) {\r",
+							"        const jsonData = pm.response.json();\r",
+							"        pm.expect(jsonData).to.have.property(\"error\");\r",
+							"        pm.expect(jsonData.error).to.eql(\"Producto no encontrado\");\r",
+							"    }\r",
+							"});\r",
+							"\r",
+							"// ACTUALIZA LA VARIABLE DE CANTIDAD DESPUÉS DE LA ELIMINACIÓN\r",
+							"pm.test(\"Actualizar CANTIDAD_PRODUCTOS (decrementar 1)\", function () {\r",
+							"    const currentCount = pm.collectionVariables.get(\"CANTIDAD_PRODUCTOS\");\r",
+							"    const currentNumber = isNaN(parseInt(currentCount)) ? 0 : parseInt(currentCount);\r",
+							"    const newCount = currentNumber > 0 ? currentNumber - 1 : 0;\r",
+							"    pm.collectionVariables.set(\"CANTIDAD_PRODUCTOS\", newCount);\r",
+							"    console.log(\"CANTIDAD_PRODUCTOS decrementada a: \" + newCount);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				},
+				{
+					"listen": "prerequest",
+					"script": {
+						"exec": [
+							""
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "DELETE",
+				"header": [],
+				"url": {
+					"raw": "{{URL_BASE}}{{ID_PRODUCTO}}",
+					"host": [
+						"{{URL_BASE}}{{ID_PRODUCTO}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "tiempo de respuesta",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// VERIFICACIÓN DEL TIEMPO DE RESPUESTA\r",
+							"pm.test(\"Response time is less than 200ms\", function () {\r",
+							"    pm.expect(pm.response.responseTime).to.be.below(200);\r",
+							"});\r",
+							"\r",
+							"// VERIFICACIÓN DEL CONTENIDO DEL CUERPO DE RESPUESTA\r",
+							"pm.test(\"Body matches string\", function () {\r",
+							"    pm.expect(pm.response.text()).to.include(\"Ruana\");\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{URL_BASE}}",
+					"host": [
+						"{{URL_BASE}}"
+					]
+				}
+			},
+			"response": []
+		},
+		{
+			"name": "producto por id",
+			"event": [
+				{
+					"listen": "test",
+					"script": {
+						"exec": [
+							"// VERIFICACIÓN DEL CÓDIGO DE ESTADO\r",
+							"pm.test(\"Status code is 200\", function () {\r",
+							"    pm.response.to.have.status(200);\r",
+							"});\r",
+							"\r",
+							"// PRUEBA 2 – EL ID ES EL CORRECTO\r",
+							"pm.test(\"El _id de la respuesta coincide con el ID solicitado\", function () {\r",
+							"    const jsonData = pm.response.json();\r",
+							"    const idEsperado = pm.collectionVariables.get(\"ID_PRODUCTOS\");\r",
+							"    pm.expect(jsonData._id).to.eql(idEsperado);\r",
+							"});"
+						],
+						"type": "text/javascript",
+						"packages": {},
+						"requests": {}
+					}
+				}
+			],
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{URL_BASE}}",
+					"host": [
+						"{{URL_BASE}}"
+					]
+				}
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"packages": {},
+				"requests": {},
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "URL_BASE",
+			"value": ""
+		},
+		{
+			"key": "ID_PRODUCTO",
+			"value": ""
+		},
+		{
+			"key": "CANTIDAD_PRODUCTOS",
+			"value": ""
+		}
+	]
+}
